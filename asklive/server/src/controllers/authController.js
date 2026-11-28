@@ -39,13 +39,8 @@ export async function register(request, response, next) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const existingUser = await User.findOne({ email: normalizedEmail });
-    if (existingUser) {
-      return response.status(409).json({ error: "An account with that email already exists" });
-    }
-
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({
+    const user = new User({
       name: name.trim(),
       email: normalizedEmail,
       passwordHash,
@@ -58,6 +53,9 @@ export async function register(request, response, next) {
       ...tokens,
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return response.status(409).json({ error: "An account with that email already exists" });
+    }
     next(error);
   }
 }

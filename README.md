@@ -69,7 +69,9 @@ Open:
 - React app: `http://localhost:5173`
 - API health check: `http://localhost:5000/api/health`
 
-The Vite proxy forwards `/api` and `/socket.io` to the server. CORS is not required.
+The Vite proxy forwards `/api` and `/socket.io` to `http://localhost:5000` by default. To proxy to a different backend (for example, your Render API), set `API_PROXY_TARGET` in `client/.env` to the backend origin, then restart Vite. Browser requests remain same-origin, so CORS is not required.
+
+The Vite proxy is for development only. When hosting the built frontend, configure the web host or reverse proxy to forward `/api` and `/socket.io` to the backend on the same origin.
 
 ## Access tokens and storage
 

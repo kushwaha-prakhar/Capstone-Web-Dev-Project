@@ -5,7 +5,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { createSocket, getAccessToken } from "../socket/socket.js";
+import { createSocket } from "../socket/socket.js";
+import { apiFetch } from "../api/client.js";
 
 const EventContext = createContext(null);
 
@@ -23,21 +24,12 @@ export function EventProvider({ children }) {
     setError("");
 
     try {
-      const token = getAccessToken();
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const [eventResponse, questionResponse, pollResponse] = await Promise.all([
-        fetch(`/api/events/${eventId}`, { headers }),
-        fetch(`/api/events/${eventId}/questions`, { headers }),
-        fetch(`/api/events/${eventId}/polls`, { headers }),
+      const [eventData, questionData, pollData] = await Promise.all([
+        apiFetch(`/api/events/${eventId}`),
+        apiFetch(`/api/events/${eventId}/questions`),
+        apiFetch(`/api/events/${eventId}/polls`),
       ]);
 
-      if (!eventResponse.ok || !questionResponse.ok || !pollResponse.ok) {
-        throw new Error("Unable to load event");
-      }
-
-      const eventData = await eventResponse.json();
-      const questionData = await questionResponse.json();
-      const pollData = await pollResponse.json();
       setEvent(eventData.event);
       setQuestions(questionData.questions);
       setPolls(pollData.polls);

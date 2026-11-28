@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { apiFetch } from "../api/client.js";
 
 export default function PollForm({ eventId, onCreated }) {
   const [question, setQuestion] = useState("");
-  const [optionText, setOptionText] = useState("");
   const [options, setOptions] = useState(["", ""]);
   const [error, setError] = useState("");
 
@@ -23,27 +23,19 @@ export default function PollForm({ eventId, onCreated }) {
     setError("");
 
     try {
-      const token = localStorage.getItem("asklive.accessToken");
-      const response = await fetch(`/api/events/${eventId}/polls`, {
+      const data = await apiFetch(`/api/events/${eventId}/polls`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           question,
           options: options.map((option) => option.trim()),
         }),
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to create poll");
-      }
 
       setQuestion("");
       setOptions(["", ""]);
-      setOptionText("");
       onCreated?.(data.poll);
     } catch (requestError) {
       setError(requestError.message);
