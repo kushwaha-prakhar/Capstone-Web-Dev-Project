@@ -1,0 +1,8 @@
+node_modules/
+.env
+asklive/server/.env
+asklive/client/node_modules/
+asklive/server/node_modules/
+dist/
+asklive/client/dist/
+
