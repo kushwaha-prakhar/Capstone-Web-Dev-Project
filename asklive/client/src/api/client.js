@@ -1,16 +1,26 @@
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ""
+).replace(/\/+$/, "");
+
 let refreshPromise = null;
 
 function apiUrl(path) {
-  return path.startsWith("/") ? path : `/${path}`;
+  const normalizedPath = path.startsWith("/")
+    ? path
+    : `/${path}`;
+
+  return `${API_BASE_URL}${normalizedPath}`;
 }
 
 async function parseResponse(response) {
   const contentType = response.headers.get("content-type") || "";
 
   if (!contentType.includes("application/json")) {
+    const text = await response.text();
+
     throw new Error(
-      `Expected JSON but received ${contentType || "unknown content type"}. Check your API URL.`
+      `Expected JSON but received ${contentType || "unknown content type"}. Response: ${text.slice(0, 150)}`
     );
   }
 
