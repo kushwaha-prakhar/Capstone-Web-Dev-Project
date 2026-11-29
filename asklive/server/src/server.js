@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import cors from "cors";
 import http from "node:http";
 import { connectDatabase } from "./config/db.js";
 import mongoose from "mongoose";
@@ -16,6 +17,16 @@ const app = express();
 const server = http.createServer(app);
 setupSocketServer(server);
 
+const configuredOrigins = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: configuredOrigins.length > 0
+    ? configuredOrigins
+    : true,
+}));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);

@@ -1,5 +1,9 @@
 import { io } from "socket.io-client";
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ""
+).replace(/\/+$/, "");
+
 export function getAccessToken() {
   return localStorage.getItem("asklive.accessToken");
 }
@@ -7,7 +11,7 @@ export function getAccessToken() {
 export function createSocket() {
   let refreshPromise = null;
 
-  const socket = io({
+  const socket = io(API_BASE_URL || undefined, {
     auth: (callback) => {
       callback({ token: getAccessToken() });
     },
@@ -24,7 +28,7 @@ export function createSocket() {
 
     if (!refreshPromise) {
       const refreshToken = localStorage.getItem("asklive.refreshToken");
-      refreshPromise = fetch("/api/auth/refresh", {
+      refreshPromise = fetch(`${API_BASE_URL}/api/auth/refresh`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refreshToken }),

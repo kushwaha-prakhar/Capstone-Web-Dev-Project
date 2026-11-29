@@ -6,7 +6,19 @@ import { verifyAccessToken } from "../utils/tokens.js";
 let socketServer = null;
 
 export function setupSocketServer(httpServer) {
-  socketServer = new Server(httpServer);
+  const configuredOrigins = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  socketServer = new Server(httpServer, {
+    cors: {
+      origin: configuredOrigins.length > 0
+        ? configuredOrigins
+        : true,
+      methods: ["GET", "POST"],
+    },
+  });
 
   socketServer.use(async (socket, next) => {
     try {
